@@ -14,13 +14,26 @@ export class MoviesService {
   constructor(private readonly prisma: PrismaService) {}
 
   // Movie
-  async create(dto: CreateMovieDto, posterFile: Express.Multer.File, createdBy: string) {
-    const { title, description, release_year, duration_minutes, subscription_type, category_ids } = dto;
+  async create(
+    dto: CreateMovieDto,
+    posterFile: Express.Multer.File,
+    createdBy: string,
+  ) {
+    const {
+      title,
+      description,
+      release_year,
+      duration_minutes,
+      subscription_type,
+      category_ids,
+    } = dto;
 
-    if (!posterFile) throw new BadRequestException('Poster rasmi yuklanishi shart');
+    if (!posterFile)
+      throw new BadRequestException('Poster rasmi yuklanishi shart');
 
     const slug = slugify(title, { lower: true, strict: true });
-    if (!slug) throw new BadRequestException("Movie nomidan slug yaratib bo'lmadi");
+    if (!slug)
+      throw new BadRequestException("Movie nomidan slug yaratib bo'lmadi");
 
     const posterUrl = `/uploads/posters/${posterFile.filename}`;
 
@@ -42,8 +55,14 @@ export class MoviesService {
 
       if (category_ids) {
         const ids = Array.isArray(category_ids) ? category_ids : [category_ids];
-        const movieCategoryData = ids.map(category_id => ({ movie_id: movie.id, category_id }));
-        await this.prisma.movieCategory.createMany({ data: movieCategoryData, skipDuplicates: true });
+        const movieCategoryData = ids.map((category_id) => ({
+          movie_id: movie.id,
+          category_id,
+        }));
+        await this.prisma.movieCategory.createMany({
+          data: movieCategoryData,
+          skipDuplicates: true,
+        });
       }
 
       const movieWithCategories = await this.prisma.movie.findUnique({
@@ -51,7 +70,9 @@ export class MoviesService {
         include: { movie_categories: { include: { category: true } } },
       });
 
-      const categories = movieWithCategories?.movie_categories.map(mc => mc.category);
+      const categories = movieWithCategories?.movie_categories.map(
+        (mc) => mc.category,
+      );
 
       return {
         success: true,
@@ -59,16 +80,20 @@ export class MoviesService {
         data: { ...movie, categories },
       };
     } catch (error) {
-      throw new BadRequestException(error.message || 'Movie yaratishda xatolik');
+      throw new BadRequestException(
+        error.message || 'Movie yaratishda xatolik',
+      );
     }
   }
 
-  // --- Movie
   async update(movieId: string, dto: Partial<CreateMovieDto>) {
-    const movie = await this.prisma.movie.findUnique({ where: { id: movieId } });
+    const movie = await this.prisma.movie.findUnique({
+      where: { id: movieId },
+    });
     if (!movie) throw new NotFoundException('Bunday movie topilmadi');
 
-    const { title, description, subscription_type, category_ids, updated_at } = dto;
+    const { title, description, subscription_type, category_ids, updated_at } =
+      dto;
     const data: any = {};
     if (title) {
       data.title = title;
@@ -84,10 +109,18 @@ export class MoviesService {
       });
 
       if (category_ids) {
-        await this.prisma.movieCategory.deleteMany({ where: { movie_id: movieId } });
+        await this.prisma.movieCategory.deleteMany({
+          where: { movie_id: movieId },
+        });
         const ids = Array.isArray(category_ids) ? category_ids : [category_ids];
-        const movieCategoryData = ids.map(category_id => ({ movie_id: movieId, category_id }));
-        await this.prisma.movieCategory.createMany({ data: movieCategoryData, skipDuplicates: true });
+        const movieCategoryData = ids.map((category_id) => ({
+          movie_id: movieId,
+          category_id,
+        }));
+        await this.prisma.movieCategory.createMany({
+          data: movieCategoryData,
+          skipDuplicates: true,
+        });
       }
 
       return {
@@ -100,33 +133,48 @@ export class MoviesService {
         },
       };
     } catch (error) {
-      throw new BadRequestException(error.message || 'Movie yangilashda xatolik');
+      throw new BadRequestException(
+        error.message || 'Movie yangilashda xatolik',
+      );
     }
   }
 
-  // Movie
+
   async remove(movieId: string) {
-    const movie = await this.prisma.movie.findUnique({ where: { id: movieId } });
+    const movie = await this.prisma.movie.findUnique({
+      where: { id: movieId },
+    });
     if (!movie) throw new NotFoundException('Bunday movie topilmadi');
 
     try {
-      await this.prisma.movieCategory.deleteMany({ where: { movie_id: movieId } });
+      await this.prisma.movieCategory.deleteMany({
+        where: { movie_id: movieId },
+      });
       await this.prisma.movie.delete({ where: { id: movieId } });
 
       return {
         success: true,
-        message: 'Kino muvaffaqiyatli o\'chirildi',
+        message: "Kino muvaffaqiyatli o'chirildi",
       };
     } catch (error) {
-      throw new BadRequestException(error.message || 'Movie o\'chirishda xatolik');
+      throw new BadRequestException(
+        error.message || "Movie o'chirishda xatolik",
+      );
     }
   }
 
   // Movie
-  async uploadVideoFile(movieId: string, videoFile: Express.Multer.File, dto: { quality: string; language?: string }) {
-    const movie = await this.prisma.movie.findUnique({ where: { id: movieId } });
+  async uploadVideoFile(
+    movieId: string,
+    videoFile: Express.Multer.File,
+    dto: { quality: string; language?: string },
+  ) {
+    const movie = await this.prisma.movie.findUnique({
+      where: { id: movieId },
+    });
     if (!movie) throw new NotFoundException('Bunday movie topilmadi');
-    if (!videoFile) throw new BadRequestException('Video fayl yuklanishi shart');
+    if (!videoFile)
+      throw new BadRequestException('Video fayl yuklanishi shart');
 
     const qualityMap: Record<string, VideoQuality> = {
       '240p': VideoQuality.P240,
@@ -138,7 +186,8 @@ export class MoviesService {
     };
 
     const prismaQuality = qualityMap[dto.quality];
-    if (!prismaQuality) throw new BadRequestException('Notogri quality qiymati kiritildi');
+    if (!prismaQuality)
+      throw new BadRequestException('Notogri quality qiymati kiritildi');
 
     const videoUrl = `/uploads/videos/${videoFile.filename}`;
 
@@ -168,27 +217,70 @@ export class MoviesService {
       };
     } catch (error) {
       if (error.code === 'P2002') {
-        throw new BadRequestException('Bu sifat va tilda video allaqachon yuklangan');
+        throw new BadRequestException(
+          'Bu sifat va tilda video allaqachon yuklangan',
+        );
       }
-      throw new InternalServerErrorException(error.message || 'Video yuklashda xatolik');
+      throw new InternalServerErrorException(
+        error.message || 'Video yuklashda xatolik',
+      );
     }
   }
 
   // Barcha kinolarni olish
-  async getAll() {
+  async getAll(query: {
+    page?: number;
+    limit?: number;
+    category?: string;
+    search?: string;
+    subscription_type?: string;
+  }) {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 20;
+    const skip = (page - 1) * limit;
+
+    const where: any = {};
+
+    if (query.subscription_type) {
+      where.subscription_type = query.subscription_type;
+    }
+
+    if (query.search) {
+      where.title = { contains: query.search, mode: 'insensitive' };
+    }
+
+    if (query.category) {
+      where.movie_categories = {
+        some: {
+          category: { name: { equals: query.category, mode: 'insensitive' } },
+        },
+      };
+    }
+
+    const total = await this.prisma.movie.count({ where });
+
     const result = await this.prisma.movie.findMany({
+      where,
+      skip,
+      take: limit,
       include: { movie_categories: { include: { category: true } } },
+      orderBy: { release_year: 'desc' },
     });
 
-    const data = result.map(movie => ({
+    const data = result.map((movie) => ({
       ...movie,
-      categories: movie.movie_categories.map(mc => mc.category),
+      categories: movie.movie_categories.map((mc) => mc.category),
     }));
+
+    const pages = Math.ceil(total / limit);
 
     return {
       success: true,
       message: "Barcha kinolar ro'yhati",
-      data,
+      data: {
+        movies: data,
+        pagination: { total, page, limit, pages },
+      },
     };
   }
 }

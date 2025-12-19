@@ -9,6 +9,7 @@ import {
   Get,
   Put,
   Delete,
+  Query,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -16,6 +17,7 @@ import {
   ApiConsumes,
   ApiBody,
   ApiParam,
+  ApiQuery,
 } from '@nestjs/swagger';
 import { CreateMovieDto } from './dto/create-movie.dto';
 import { MoviesService } from './movies.service';
@@ -89,13 +91,32 @@ export class MoviesController {
     return this.moviesService.uploadVideoFile(movieId, file, { quality, language });
   }
 
-  // GET All Movies
+   @ApiQuery({ name: 'page', required: false, type: Number, description: 'Sahifa raqami (default 1)' })
+  @ApiQuery({ name: 'limit', required: false, type: Number, description: 'Sahifadagi elementlar soni (default 20)' })
+  @ApiQuery({ name: 'category', required: false, type: String, description: 'Category nomi bo‘yicha filter' })
+  @ApiQuery({ name: 'search', required: false, type: String, description: 'Movie title bo‘yicha qidiruv' })
+  @ApiQuery({ name: 'subscription_type', required: false, type: String, description: 'Subscription type: free yoki premium' })
   @Get('all')
   @UseGuards(RolesGuard)
   @ApiOperation({ summary: 'ADMIN || SUPERADMIN || USER' })
   @Roles('admin','user','superadmin')
-  async getAll() {
-    return this.moviesService.getAll();
+  async getAll(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('category') category?: string,
+    @Query('search') search?: string,
+    @Query('subscription_type') subscription_type?: string,
+  ) {
+     const pageNumber = page ? Number(page) : 1;
+    const limitNumber = limit ? Number(limit) : 20;
+
+    return this.moviesService.getAll({
+        page: pageNumber,
+        limit: limitNumber,
+        category,
+        search,
+        subscription_type,
+      });
   }
 
 // UPDATE Movie
