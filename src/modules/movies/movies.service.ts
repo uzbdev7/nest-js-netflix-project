@@ -96,7 +96,7 @@ export class MoviesService {
         data: {
           id: updatedMovie.id,
           title: updatedMovie.title,
-          updatedAt: updatedMovie.updatedAt,
+          updated_at: updatedMovie.updatedAt,
         },
       };
     } catch (error) {

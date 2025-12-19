@@ -4,7 +4,6 @@ import { UpdateCategoryDto } from './dto/update-category.dto';
 import { PrismaService } from 'prisma/migrations/prisma.service';
 import slugify from 'slugify';
 
-
 const prisma = new PrismaService()
 
 @Injectable()
@@ -25,7 +24,7 @@ export class CategoriesService {
     })
     return {
       success:true,
-      message:" category qo'shildi",
+      message:"category qo'shildi",
       data: {result}
     }
   }
@@ -40,15 +39,27 @@ export class CategoriesService {
     data: result
    }
   }
-  
+  async update(id:string, dto:UpdateCategoryDto){
+    console.log(id)
+    console.log('DTO:', dto)
+    const exists = await prisma.category.findUnique({
+      where:{id: id}
+    })
+    if(!exists) throw new NotFoundException('Category_id topilmadi.') 
 
-  // findOne(id: number) {
-  //   return `This action returns a #${id} category`;
-  // }
+      const result = await prisma.category.update({
+        where: {id: id},
+        data: {
+          ...dto
+        }
+      })
 
-  // update(id: number, updateCategoryDto: UpdateCategoryDto) {
-  //   return `This action updates a #${id} category`;
-  // }
+      return {
+        success:true,
+        message:"Ma'lumotlar yangilandi.",
+        data:{result}
+      }
+  }
 
  async remove(id: string) {
     const exists = await prisma.category.findUnique({

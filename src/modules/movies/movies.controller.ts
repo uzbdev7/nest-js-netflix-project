@@ -125,8 +125,7 @@ async update(
   return this.moviesService.update(movieId, dto);
 }
 
-
-  // DELETE Movie 
+  // DELETE Movie
   @Delete(':movie_id')
   @UseGuards(RolesGuard)
   @Roles('admin','superadmin')

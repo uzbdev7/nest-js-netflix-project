@@ -129,9 +129,12 @@ async login(payload: LoginDto) {
     where: { email: payload.email },
     include: {
       subscriptions: {
-        where: { status: 'active' },
+        // where: { status: 'active' },
         include: {
           plan: true,
+        },
+        orderBy: {
+          created_at: 'desc', 
         },
       },
     },
@@ -177,10 +180,7 @@ async login(payload: LoginDto) {
     },
   };
 }
-
-
   
-
 }
 
 
