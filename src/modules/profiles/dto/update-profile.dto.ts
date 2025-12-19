@@ -1,4 +1,3 @@
-// src/modules/profiles/dto/update-profile.dto.ts
 import { ApiProperty } from '@nestjs/swagger';
 import { IsOptional, IsString, IsUrl } from 'class-validator';
 

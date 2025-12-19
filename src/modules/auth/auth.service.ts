@@ -116,59 +116,68 @@ async register(payload: CreateAuthDto) {
       });
 
       return {
-        message: 'Account verified successfully',
+        message: 'Akkaunt muvafaqqiyatli tasdiqlandi',
       };
     } catch (error) {
       throw new BadRequestException(error.message || 'Registration failed');
     }
   }
 
-  async login(payload: LoginDto) {
-    
-    console.log(payload)
+async login(payload: LoginDto) {
 
-    const user = await this.prisma.user.findUnique({
-      where: { email: payload.email },
-    });
-
-    if (!user) {
-      throw new BadRequestException('Invalid email or password');
-    }
-
-    const isMatch = await bcrypt.compare(payload.password, user.password_hash);
-    if (!isMatch) {
-      throw new BadRequestException('Invalid email or password');
-    }
-
-  
-    const tokenPayload = {
-      id: user.id,
-      email: user.email,
-      role: user.role,
-    };
-
-
-    const token = jwt.sign(
-      tokenPayload,
-      process.env.JWT_ACCESS_SECRET || 'salom-dunyo',
-      { expiresIn: '2h' },
-    );
-
-    return {
-      success: true,
-      message: 'Login successful',
-      data: {
-        user_id: user.id,
-        username: user.username,
-        role: user.role,
-        token, 
-        subscription: {
-          plan_name: 'Free',
-          expires_at: null,
+  const user = await this.prisma.user.findUnique({
+    where: { email: payload.email },
+    include: {
+      subscriptions: {
+        where: { status: 'active' },
+        include: {
+          plan: true,
         },
       },
-    };
+    },
+  });
+
+  if (!user) {
+    throw new BadRequestException('Invalid email or password');
   }
+
+  const isMatch = await bcrypt.compare(payload.password, user.password_hash);
+  if (!isMatch) {
+    throw new BadRequestException('Invalid email or password');
+  }
+
+  const tokenPayload = {
+    id: user.id,
+    email: user.email,
+    role: user.role,
+  };
+
+  const token = jwt.sign(
+    tokenPayload,
+    process.env.JWT_ACCESS_SECRET || 'salom-dunyo',
+    { expiresIn: '2h' },
+  );
+
+  const subscription = user.subscriptions[0]
+    ? {
+        plan_name: user.subscriptions[0].plan.name,
+        expires_at: user.subscriptions[0].end_date,
+      }
+    : { plan_name: 'Free', expires_at: null };
+
+  return {
+    success: true,
+    message: 'Login successful',
+    data: {
+      user_id: user.id,
+      username: user.username,
+      role: user.role,
+      token,
+      subscription,
+    },
+  };
+}
+
 
   
 

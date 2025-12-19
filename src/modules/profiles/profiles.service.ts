@@ -2,15 +2,14 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateProfileDto } from './dto/create-profile.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { PrismaClient } from '@prisma/client';
+import { PrismaService } from 'prisma/migrations/prisma.service';
 
 const prisma = new PrismaClient();
 
 @Injectable()
 export class ProfilesService {
-  create(createProfileDto: CreateProfileDto) {
-    return 'This action adds a new profile';
-  }
-
+  constructor(private readonly prisma: PrismaService){}
+  
   async getAll() {
     const result = await prisma.profile.findMany();
     return {

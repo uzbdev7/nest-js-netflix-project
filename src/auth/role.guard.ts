@@ -17,7 +17,7 @@ export class RolesGuard implements CanActivate {
     const token = request.cookies['auth_token']; 
 
     if (!token) {
-      throw new UnauthorizedException('Access token not found');
+      throw new UnauthorizedException('Access token topilmadi');
     }
 
     let payload: any;
@@ -33,7 +33,7 @@ export class RolesGuard implements CanActivate {
     }
 
     if (!requiredRoles.includes(payload.role)) {
-      throw new ForbiddenException('Access denied: insufficient role');
+      throw new ForbiddenException('Bu amalni bajarish uchun sizda ruxsat mavjud emas.');
     }
 
     request.user = payload;

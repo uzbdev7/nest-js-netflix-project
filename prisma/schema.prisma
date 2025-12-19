@@ -6,7 +6,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL") 
+  url      = env("DATABASE_URL")
 }
 
 enum UserRole {
@@ -50,25 +50,23 @@ enum VideoQuality {
   K4    @map("4K")
 }
 
-// MODELLAR
-
 model User {
-  id               String                 @id @default(uuid()) @db.Uuid
-  username         String                 @unique @db.VarChar(50)
-  email            String                 @unique @db.VarChar(100)
-  password_hash    String                 @db.VarChar(255)
-  role             UserRole               @default(user)
-  otp              String?                @db.VarChar(6)
-  otp_expires      DateTime?              @db.Timestamp(6)
-  avatar_url       String?                @db.VarChar(255)
-  created_at       DateTime               @default(now()) @map("created_at")
+  id            String    @id @default(uuid()) @db.Uuid
+  username      String    @unique @db.VarChar(50)
+  email         String    @unique @db.VarChar(100)
+  password_hash String    @db.VarChar(255)
+  role          UserRole  @default(user)
+  otp           String?   @db.VarChar(6)
+  otp_expires   DateTime? @db.Timestamp(6)
+  avatar_url    String?   @db.VarChar(255)
+  created_at    DateTime  @default(now()) @map("created_at")
 
-  profile          Profile?
-  movies_created   Movie[]                @relation("MoviesCreatedBy")
-  subscriptions    UserSubscription[]
-  favorites        Favorite[]
-  reviews          Review[]
-  watch_history    WatchHistory[]
+  profile        Profile?
+  movies_created Movie[]            @relation("MoviesCreatedBy")
+  subscriptions  UserSubscription[]
+  favorites      Favorite[]
+  reviews        Review[]
+  watch_history  WatchHistory[]
 
   @@map("users")
 }
@@ -81,87 +79,88 @@ model Profile {
   country    String?  @db.VarChar(50)
   created_at DateTime @default(now()) @map("created_at")
 
-  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
   @@map("profiles")
 }
 
-model SubscriptionPlan {
-  id            String               @id @default(uuid()) @db.Uuid
-  name          String               @db.VarChar(50)
-  price         Decimal              @db.Decimal(10, 2)
+model SubscriptioPnPlan {
+  id            String  @id @default(uuid()) @db.Uuid
+  name          String  @db.VarChar(50)
+  price         Decimal @db.Decimal(10, 2)
   duration_days Int
   features      Json
-  is_active     Boolean              @default(true)
-  
+  is_active     Boolean @default(true)
+
   user_subscriptions UserSubscription[]
 
   @@map("subscription_plans")
 }
 
 model UserSubscription {
-  id           String             @id @default(uuid()) @db.Uuid
-  user_id      String             @db.Uuid
-  plan_id      String             @db.Uuid
-  start_date   DateTime           @default(now()) @map("start_date")
-  end_date     DateTime           @map("end_date")
-  status       SubscriptionStatus @default(pending_payment)
-  auto_renew   Boolean            @default(false)
-  created_at   DateTime           @default(now()) @map("created_at")
+  id         String             @id @default(uuid()) @db.Uuid
+  user_id    String             @db.Uuid
+  plan_id    String             @db.Uuid
+  start_date DateTime           @default(now()) @map("start_date")
+  end_date   DateTime           @map("end_date")
+  status     SubscriptionStatus @default(pending_payment)
+  auto_renew Boolean            @default(false)
+  created_at DateTime           @default(now()) @map("created_at")
 
-  user         User               @relation(fields: [user_id], references: [id])
-  plan         SubscriptionPlan   @relation(fields: [plan_id], references: [id])
-  payments     Payment[]
+  user     User              @relation(fields: [user_id], references: [id])
+  plan     SubscriptioPnPlan @relation(fields: [plan_id], references: [id])
+  payments Payment[]
 
   @@map("user_subscriptions")
 }
 
 model Payment {
-  id                        String         @id @default(uuid()) @db.Uuid
-  user_subscription_id      String         @db.Uuid
-  amount                    Decimal        @db.Decimal(10, 2)
-  payment_method            PaymentMethod
-  payment_details           Json
-  status                    PaymentStatus
-  external_transaction_id   String?        @unique @db.VarChar(100)
-  created_at                DateTime       @default(now()) @map("created_at")
+  id                      String        @id @default(uuid()) @db.Uuid
+  user_subscription_id    String        @db.Uuid
+  amount                  Decimal       @db.Decimal(10, 2)
+  payment_method          PaymentMethod
+  payment_details         Json
+  status                  PaymentStatus
+  external_transaction_id String?       @unique @db.VarChar(100)
+  created_at              DateTime      @default(now()) @map("created_at")
 
-  subscription  UserSubscription @relation(fields: [user_subscription_id], references: [id])
+  subscription UserSubscription @relation(fields: [user_subscription_id], references: [id])
 
   @@map("payments")
 }
 
 model Category {
-  id            String          @id @default(uuid()) @db.Uuid
-  name          String          @db.VarChar(50)
-  slug          String          @unique @db.VarChar(50)
-  description   String?         @db.Text
-  
+  id          String  @id @default(uuid()) @db.Uuid
+  name        String  @db.VarChar(50)
+  slug        String  @unique @db.VarChar(50)
+  description String? @db.Text
+
   movie_categories MovieCategory[]
 
   @@map("categories")
 }
 
 model Movie {
-  id                String            @id @default(uuid()) @db.Uuid
-  title             String            @db.VarChar(100)
-  slug              String            @unique @db.VarChar(100)
-  description       String?           @db.Text
+  id                String           @id @default(uuid()) @db.Uuid
+  title             String           @db.VarChar(100)
+  slug              String           @unique @db.VarChar(100)
+  description       String?          @db.Text
   release_year      Int
   duration_minutes  Int
-  poster_url        String?           @db.VarChar(255)
-  rating            Decimal?          @db.Decimal(3, 1)
-  subscription_type SubscriptionType  @default(free)
-  view_count        Int               @default(0)
-  created_by        String            @db.Uuid
-  created_at        DateTime          @default(now()) @map("created_at")
-  
-  creator           User              @relation("MoviesCreatedBy", fields: [created_by], references: [id])
-  movie_categories  MovieCategory[]
-  movie_files       MovieFile[]
-  favorites         Favorite[]
-  reviews           Review[]
-  watch_history     WatchHistory[]
+  poster_url        String?          @db.VarChar(255)
+  rating            Decimal?         @db.Decimal(3, 1)
+  subscription_type SubscriptionType @default(free)
+  view_count        Int              @default(0)
+  created_by        String           @db.Uuid
+  created_at        DateTime         @default(now()) @map("created_at")
+  updatedAt         DateTime         @default(now()) @updatedAt
+
+  creator          User            @relation("MoviesCreatedBy", fields: [created_by], references: [id])
+  movie_categories MovieCategory[]
+  movie_files      MovieFile[]
+  favorites        Favorite[]
+  reviews          Review[]
+  watch_history    WatchHistory[]
 
   @@map("movies")
 }
@@ -169,22 +168,23 @@ model Movie {
 model MovieCategory {
   movie_id    String @db.Uuid
   category_id String @db.Uuid
-  
-  movie       Movie    @relation(fields: [movie_id], references: [id])
-  category    Category @relation(fields: [category_id], references: [id])
+
+  movie    Movie    @relation(fields: [movie_id], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [category_id], references: [id], onDelete: Cascade)
 
   @@id([movie_id, category_id])
   @@map("movie_categories")
 }
 
 model MovieFile {
-  id        String       @id @default(uuid()) @db.Uuid
-  movie_id  String       @db.Uuid
-  file_url  String       @db.VarChar(255)
-  quality   VideoQuality
-  language  String       @default("uz") @db.VarChar(20)
-  
-  movie     Movie        @relation(fields: [movie_id], references: [id])
+  id         String       @id @default(uuid()) @db.Uuid
+  movie_id   String       @db.Uuid
+  file_url   String       @db.VarChar(255)
+  quality    VideoQuality
+  language   String       @default("uz") @db.VarChar(20)
+  created_at DateTime     @default(now()) @map("created_at")
+
+  movie Movie @relation(fields: [movie_id], references: [id])
 
   @@map("movie_files")
 }
@@ -195,8 +195,8 @@ model Favorite {
   movie_id   String   @db.Uuid
   created_at DateTime @default(now()) @map("created_at")
 
-  user       User     @relation(fields: [user_id], references: [id])
-  movie      Movie    @relation(fields: [movie_id], references: [id])
+  user  User  @relation(fields: [user_id], references: [id])
+  movie Movie @relation(fields: [movie_id], references: [id])
 
   @@unique([user_id, movie_id])
   @@map("favorites")
@@ -210,8 +210,8 @@ model Review {
   comment    String?  @db.Text
   created_at DateTime @default(now()) @map("created_at")
 
-  user       User     @relation(fields: [user_id], references: [id])
-  movie      Movie    @relation(fields: [movie_id], references: [id])
+  user  User  @relation(fields: [user_id], references: [id])
+  movie Movie @relation(fields: [movie_id], references: [id])
 
   @@map("reviews")
 }
@@ -221,11 +221,11 @@ model WatchHistory {
   user_id            String   @db.Uuid
   movie_id           String   @db.Uuid
   watched_duration   Int
-  watched_percentage Decimal    @db.Decimal(5, 2)
+  watched_percentage Decimal  @db.Decimal(5, 2)
   last_watched       DateTime @default(now()) @map("last_watched")
 
-  user               User     @relation(fields: [user_id], references: [id])
-  movie              Movie    @relation(fields: [movie_id], references: [id])
+  user  User  @relation(fields: [user_id], references: [id])
+  movie Movie @relation(fields: [movie_id], references: [id])
 
   @@unique([user_id, movie_id])
   @@map("watch_history")
