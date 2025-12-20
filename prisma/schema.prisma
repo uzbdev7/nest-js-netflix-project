@@ -84,7 +84,7 @@ model Profile {
   @@map("profiles")
 }
 
-model SubscriptioPnPlan {
+model SubscriptionPlan {
   id            String  @id @default(uuid()) @db.Uuid
   name          String  @db.VarChar(50)
   price         Decimal @db.Decimal(10, 2)
@@ -108,7 +108,7 @@ model UserSubscription {
   created_at DateTime           @default(now()) @map("created_at")
 
   user     User              @relation(fields: [user_id], references: [id])
-  plan     SubscriptioPnPlan @relation(fields: [plan_id], references: [id])
+  plan     SubscriptionPlan @relation(fields: [plan_id], references: [id])
   payments Payment[]
 
   @@map("user_subscriptions")

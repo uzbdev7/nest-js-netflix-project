@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateProfileDto } from './dto/create-profile.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { PrismaClient } from '@prisma/client';
-import { PrismaService } from 'prisma/migrations/prisma.service';
+import { PrismaService } from 'prisma/prisma.service';
 
 const prisma = new PrismaClient();
 

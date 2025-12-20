@@ -2,7 +2,7 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { CreateAuthDto } from './dto/create-auth.dto';
 import { UpdateAuthDto } from './dto/update-auth.dto';
 import { PrismaClient } from '@prisma/client';
-import { PrismaService } from 'prisma/migrations/prisma.service';
+import { PrismaService } from 'prisma/prisma.service';
 import { MailerService } from 'src/common/mailer/mailer.service';
 import * as bcrypt from 'bcrypt';
 import * as jwt from 'jsonwebtoken';

@@ -5,7 +5,7 @@ import { diskStorage } from 'multer';
 import { extname } from 'path';
 import { MoviesController } from './movies.controller';
 import { MoviesService } from './movies.service';
-import { PrismaService } from 'prisma/migrations/prisma.service';
+import { PrismaService } from 'prisma/prisma.service';
 
 @Module({
   imports: [

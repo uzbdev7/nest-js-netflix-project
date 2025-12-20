@@ -3,7 +3,7 @@ import { CreateSubscriptionPlanDto } from './dto/create-subcription-plan.dto';
 import { UpdateSubcriptionPlanDto } from './dto/update-subcription-plan.dto';
 import { PrismaClient } from '@prisma/client';
 import { PurchaseSubscriptionDto } from './dto/purchase-dto';
-import { PrismaService } from 'prisma/migrations/prisma.service';
+import { PrismaService } from 'prisma/prisma.service';
 
 const prisma = new PrismaClient()
 
@@ -14,7 +14,7 @@ export class SubcriptionPlansService {
   async create(payload: CreateSubscriptionPlanDto) {
     try {
       
-      const result = await prisma.subscriptioPnPlan.create({
+      const result = await prisma.subscriptionPlan.create({
         data: payload
       })
       return {
@@ -30,7 +30,7 @@ export class SubcriptionPlansService {
 
   async getAll() {
     try {
-      const result = await prisma.subscriptioPnPlan.findMany()
+      const result = await prisma.subscriptionPlan.findMany()
 
       return {
         success:true,
@@ -45,7 +45,7 @@ export class SubcriptionPlansService {
 
 async purchase(userId: string, payload: PurchaseSubscriptionDto) {
 
-  const plan = await this.prisma.subscriptioPnPlan.findUnique({
+  const plan = await this.prisma.subscriptionPlan.findUnique({
     where: { id: payload.plan_id },
   });
 

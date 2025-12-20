@@ -4,7 +4,7 @@ import {
   NotFoundException,
   InternalServerErrorException,
 } from '@nestjs/common';
-import { PrismaService } from 'prisma/migrations/prisma.service';
+import { PrismaService } from 'prisma/prisma.service';
 import { CreateMovieDto } from './dto/create-movie.dto';
 import slugify from 'slugify';
 import { VideoQuality } from '@prisma/client';
